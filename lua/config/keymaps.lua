@@ -31,8 +31,25 @@ else
   vim.keymap.set("n", "<leader>bo", function() Snacks.bufdelete.other() end, { desc = "Delete other buffers" })
 
   -- Window management (LazyVim standard)
-  vim.keymap.set("n", "<leader>|", "<C-w>v", { desc = "Split vertical" })
-  vim.keymap.set("n", "<leader>-", "<C-w>s", { desc = "Split horizontal" })
+  -- กด split ขณะอยู่ใน nvim-tree → tree ถูก clone เป็นสองอัน → ย้ายไป window โค้ดก่อนค่อย split
+  local function split(cmd)
+    return function()
+      if vim.bo.filetype == "NvimTree" then
+        vim.cmd.wincmd("p")
+        if vim.bo.filetype == "NvimTree" then
+          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            if vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= "NvimTree" then
+              vim.api.nvim_set_current_win(win)
+              break
+            end
+          end
+        end
+      end
+      vim.cmd.wincmd(cmd)
+    end
+  end
+  vim.keymap.set("n", "<leader>|", split("v"), { desc = "Split vertical" })
+  vim.keymap.set("n", "<leader>-", split("s"), { desc = "Split horizontal" })
   vim.keymap.set("n", "<leader>wd", "<C-w>c", { desc = "Delete window" }) -- c: ไม่ปิด nvim ถ้าเป็น window สุดท้าย
 
   -- Window navigation
