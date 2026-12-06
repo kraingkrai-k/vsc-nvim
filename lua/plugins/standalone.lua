@@ -1,8 +1,4 @@
--- Standalone Neovim UI and feature plugins
-
-if vim.g.vscode then
-  return {}
-end
+-- Standalone Neovim UI and feature plugins (not loaded in VS Code, see init.lua)
 
 return {
   -- Colorscheme (Tokyo Night - LazyVim default)
@@ -34,12 +30,7 @@ return {
           section_separators = { left = "", right = "" },
         },
         sections = {
-          lualine_a = { "mode" },
-          lualine_b = { "branch", "diff", "diagnostics" },
           lualine_c = { { "filename", path = 1 } }, -- path จาก cwd เช่น src/app.controller.ts
-          lualine_x = { "encoding", "fileformat", "filetype" },
-          lualine_y = { "progress" },
-          lualine_z = { "location" },
         },
       })
     end,
@@ -53,14 +44,9 @@ return {
     config = function()
       require("bufferline").setup({
         options = {
-          mode = "buffers",
-          numbers = "none",
           -- ไม่ใช้ bdelete! (ทิ้งงานที่ยังไม่ save) → Snacks.bufdelete ถามก่อน
           close_command = function(n) Snacks.bufdelete(n) end,
           right_mouse_command = function(n) Snacks.bufdelete(n) end,
-          left_mouse_command = "buffer %d",
-          separator_style = "thin",
-          always_show_bufferline = true,
           max_name_length = 30, -- default 18 ตัดชื่อไฟล์ยาวเป็น app.controller.…
         },
       })
@@ -70,6 +56,8 @@ return {
   -- File explorer
   {
     "nvim-tree/nvim-tree.lua",
+    -- ห้าม lazy-load: ต้อง setup ก่อน netrw โหลด ไม่งั้น `nvim <dir>` เปิด netrw แทน tree
+    lazy = false,
     dependencies = { "nvim-tree/nvim-web-devicons" },
     keys = {
       { "<leader>e", "<cmd>NvimTreeFindFileToggle<cr>", desc = "Explorer" },
@@ -77,22 +65,12 @@ return {
     config = function()
       require("nvim-tree").setup({
         disable_netrw = true,
-        hijack_netrw = true,
         -- ขยายตามชื่อไฟล์ที่ยาวที่สุด (30–50 คอลัมน์) แทน 30 ตายตัว
-        view = { width = { min = 30, max = 50 }, side = "left" },
+        view = { width = { min = 30, max = 50 } },
         -- tree ตามไฟล์ที่กำลังเปิดอยู่เสมอ (highlight + กางโฟลเดอร์ให้) เหมือน VS Code
         update_focused_file = { enable = true },
-        renderer = {
-          group_empty = true,
-          icons = {
-            show = { file = true, folder = true, folder_arrow = true, git = true },
-          },
-        },
-        filters = {
-          dotfiles = false,
-          git_ignored = false,
-        },
-        git = { enable = true, ignore = false },
+        renderer = { group_empty = true },
+        filters = { git_ignored = false }, -- แสดงไฟล์ที่ถูก .gitignore ด้วย (dist, .env)
       })
     end,
   },
@@ -111,7 +89,7 @@ return {
       { "<leader><space>", "<cmd>Telescope find_files<cr>", desc = "Find files" },
       { "<leader>,", "<cmd>Telescope buffers<cr>", desc = "Switch buffer" },
       { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Find files" },
-      -- custom (ไม่ใช่ LazyVim): รวมไฟล์ใน .gitignore ด้วย (node_modules, dist, practice/, .env)
+      -- custom (ไม่ใช่ LazyVim): รวมไฟล์ใน .gitignore ด้วย (node_modules, dist, .env)
       { "<leader>fF", "<cmd>Telescope find_files no_ignore=true<cr>", desc = "Find files (+ignored)" },
       { "<leader>fg", "<cmd>Telescope live_grep<cr>", desc = "Live grep" },
       { "<leader>fb", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
@@ -234,9 +212,7 @@ return {
   {
     "folke/which-key.nvim",
     event = "VeryLazy",
-    config = function()
-      require("which-key").setup()
-    end,
+    opts = {},
   },
 
   -- LSP Configuration
@@ -246,7 +222,8 @@ return {
     dependencies = {
       "mason-org/mason.nvim",
       "mason-org/mason-lspconfig.nvim",
-      "saghen/blink.cmp", -- ต้องโหลดก่อน LSP start เพื่อส่ง completion capabilities
+      -- ต้องโหลดก่อน LSP start: plugin/ ของ blink ตั้ง completion capabilities ให้ทุก server (vim.lsp.config("*"))
+      "saghen/blink.cmp",
     },
     config = function()
       -- Diagnostics: Neovim 0.11 ปิด virtual_text เป็น default → เปิดให้เห็น error ท้ายบรรทัด
@@ -269,7 +246,8 @@ return {
           vim.keymap.set("n", "gI", "<cmd>Telescope lsp_implementations<cr>", vim.tbl_extend("force", opts, { desc = "Go to implementation" }))
           vim.keymap.set("n", "gy", "<cmd>Telescope lsp_type_definitions<cr>", vim.tbl_extend("force", opts, { desc = "Type definition" }))
           vim.keymap.set("n", "<leader>cr", vim.lsp.buf.rename, vim.tbl_extend("force", opts, { desc = "Rename" }))
-          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
+          -- x: code action กับ selection (extract function/constant)
+          vim.keymap.set({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
           vim.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, vim.tbl_extend("force", opts, { desc = "Line diagnostics" }))
 
           -- TypeScript code actions (LazyVim lang.typescript standard)
@@ -286,8 +264,6 @@ return {
           end
         end,
       })
-
-      vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities() })
 
       -- Server configs: merge กับ defaults ของ nvim-lspconfig (lsp/*.lua) ไม่ต้องเขียน cmd/root_markers เอง
       vim.lsp.config("vtsls", {
@@ -339,7 +315,6 @@ return {
       { "<leader>wm", function() Snacks.zen.zoom() end, desc = "Zoom window" },
     },
     opts = {
-      lazygit = {},
       image = {
         enabled = true,
         -- cmux's embedded Ghostty lacks unicode placeholders: show images in a float on hover
@@ -375,9 +350,7 @@ return {
     keys = {
       { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" },
     },
-    config = function()
-      require("mason").setup()
-    end,
+    opts = {},
   },
 
   -- Mason LSP config integration
@@ -386,7 +359,7 @@ return {
     config = function()
       require("mason-lspconfig").setup({
         ensure_installed = { "vtsls", "eslint", "gopls", "lua_ls" },
-        -- enable เองใน nvim-lspconfig ด้านบน (กัน ts_ls ที่ยังติดตั้งอยู่ attach ซ้อนกับ vtsls)
+        -- enable เองใน nvim-lspconfig ด้านบน (กัน server อื่นที่ Mason ติดตั้งไว้ เช่น ts_ls attach ซ้อนกับ vtsls)
         automatic_enable = false,
       })
     end,
@@ -439,7 +412,6 @@ return {
         documentation = { auto_show = true, auto_show_delay_ms = 200 },
       },
       signature = { enabled = true },
-      sources = { default = { "lsp", "path", "snippets", "buffer" } },
     },
   },
 
@@ -494,7 +466,7 @@ return {
     branch = "main",
     event = "VeryLazy",
     config = function()
-      require("nvim-treesitter-textobjects").setup({ move = { set_jumps = true } })
+      -- ไม่ต้อง setup(): default move.set_jumps = true อยู่แล้ว
       local moves = {
         goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
         goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },

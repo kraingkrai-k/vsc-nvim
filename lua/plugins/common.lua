@@ -55,8 +55,5 @@ return {
       { "<A-e>", function() require("spider").motion("e") end, mode = { "n", "o", "x" }, desc = "Spider-e (camelCase)" },
       { "<A-b>", function() require("spider").motion("b") end, mode = { "n", "o", "x" }, desc = "Spider-b (camelCase)" },
     },
-    opts = {
-      skipInsignificantPunctuation = true,
-    },
   },
 }

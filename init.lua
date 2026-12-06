@@ -15,26 +15,15 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Load configuration
 require("config.options")
 require("config.keymaps")
 
--- Load plugins based on environment
-local plugins = {}
-
--- Common plugins (both VS Code and Standalone)
-vim.list_extend(plugins, require("plugins.common"))
-
--- Environment-specific plugins and keymaps
-if vim.g.vscode then
-  -- VS Code: Load specific keymaps and return empty plugins
-  vim.list_extend(plugins, require("plugins.vscode"))
-else
-  -- Standalone: Load UI and feature plugins
+-- VS Code provides the UI, LSP and git itself: only the editing plugins load there
+local plugins = vim.list_extend({}, require("plugins.common"))
+if not vim.g.vscode then
   vim.list_extend(plugins, require("plugins.standalone"))
 end
 
--- Initialize lazy.nvim with all plugins
 require("lazy").setup(plugins, {
   rocks = { enabled = false }, -- ไม่มี plugin ไหนใช้ luarocks (กัน checkhealth error เรื่อง hererocks)
 })

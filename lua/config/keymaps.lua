@@ -2,20 +2,61 @@
 
 if vim.g.vscode then
   -- ===== VS CODE =====
+  -- Same keys as standalone, mapped to VS Code commands.
+  -- Save stays on VS Code's own Cmd/Ctrl+S: vscode-neovim doesn't send <C-s> to Neovim by default.
   local vscode = require("vscode")
+  local function map(lhs, command, desc)
+    vim.keymap.set("n", lhs, function() vscode.action(command) end, { desc = desc })
+  end
 
-  -- File operations
-  vim.keymap.set({ "n", "i", "v" }, "<C-s>", function() vscode.action("workbench.action.files.save") end, { desc = "Save" })
+  -- Buffers (editors)
+  map("<leader>bd", "workbench.action.closeActiveEditor", "Delete buffer")
+  map("[b", "workbench.action.previousEditor", "Prev buffer")
+  map("]b", "workbench.action.nextEditor", "Next buffer")
 
-  -- Buffer management
-  vim.keymap.set("n", "<leader>bd", function() vscode.action("workbench.action.closeActiveEditor") end, { desc = "Delete buffer" })
-  vim.keymap.set("n", "[b", function() vscode.action("workbench.action.previousEditor") end, { desc = "Prev buffer" })
-  vim.keymap.set("n", "]b", function() vscode.action("workbench.action.nextEditor") end, { desc = "Next buffer" })
+  -- Windows (editor groups)
+  map("<leader>|", "workbench.action.splitEditorRight", "Split vertical")
+  map("<leader>-", "workbench.action.splitEditorDown", "Split horizontal")
+  map("<leader>wd", "workbench.action.closeActiveEditor", "Close window")
+  map("<C-h>", "workbench.action.focusLeftGroup", "Focus left")
+  map("<C-l>", "workbench.action.focusRightGroup", "Focus right")
+  map("<C-j>", "workbench.action.focusBelowGroup", "Focus below")
+  map("<C-k>", "workbench.action.focusAboveGroup", "Focus above")
 
-  -- Diagnostics
-  vim.keymap.set("n", "]d", function() vscode.action("editor.action.marker.next") end, { desc = "Next diagnostic" })
-  vim.keymap.set("n", "[d", function() vscode.action("editor.action.marker.prev") end, { desc = "Prev diagnostic" })
+  -- Find
+  map("<leader><leader>", "workbench.action.quickOpen", "Find files")
+  map("<leader>ff", "workbench.action.quickOpen", "Find files")
+  map("<leader>fg", "workbench.action.findInFiles", "Live grep")
+  map("<leader>fb", "workbench.action.showAllEditors", "Buffers")
+  map("<leader>fr", "workbench.action.openRecent", "Recent")
+  map("<leader>fp", "projectManager.listProjects", "Projects") -- Project Manager extension
+  map("<leader>e", "workbench.view.explorer", "Explorer")
+  map("<leader>ss", "workbench.action.gotoSymbol", "Go to symbol (file)")
+  map("<leader>sS", "workbench.action.showAllSymbols", "Go to symbol (project)")
 
+  -- Code
+  map("<leader>cr", "editor.action.rename", "Rename")
+  map("<leader>ca", "editor.action.quickFix", "Code action")
+  map("<leader>cf", "editor.action.formatDocument", "Format")
+  map("<leader>cd", "editor.action.showHover", "Line diagnostics")
+  map("]d", "editor.action.marker.next", "Next diagnostic")
+  map("[d", "editor.action.marker.prev", "Prev diagnostic")
+
+  -- Git
+  vim.keymap.set("n", "<leader>gg", function()
+    vscode.action("workbench.view.scm")
+    vscode.action("workbench.action.focusActiveEditorGroup") -- keep focus in the editor
+  end, { desc = "Git (SCM)" })
+  map("<leader>gd", "git.openChange", "Git diff")
+  map("<leader>gb", "gitlens.toggleFileBlame", "Git blame") -- GitLens extension
+  map("]h", "workbench.action.editor.nextChange", "Next hunk")
+  map("[h", "workbench.action.editor.previousChange", "Prev hunk")
+  map("<leader>ghs", "git.stageSelectedRanges", "Stage hunk")
+  map("<leader>ghr", "git.revertSelectedRanges", "Reset hunk")
+  map("<leader>ghp", "editor.action.dirtydiff.next", "Preview hunk")
+
+  -- UI
+  map("<leader>uz", "workbench.action.toggleZenMode", "Zen mode")
 else
   -- ===== STANDALONE =====
 
@@ -62,13 +103,13 @@ else
   vim.keymap.set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
   vim.keymap.set({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 
-  -- Move lines (LazyVim standard)
-  vim.keymap.set("n", "<A-j>", "<cmd>m .+1<cr>==", { desc = "Move down" })
-  vim.keymap.set("n", "<A-k>", "<cmd>m .-2<cr>==", { desc = "Move up" })
+  -- Move lines (LazyVim standard, รับ count: 3<A-j>)
+  vim.keymap.set("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move down" })
+  vim.keymap.set("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move up" })
   vim.keymap.set("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move down" })
   vim.keymap.set("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move up" })
-  vim.keymap.set("x", "<A-j>", ":m '>+1<cr>gv=gv", { desc = "Move down" })
-  vim.keymap.set("x", "<A-k>", ":m '<-2<cr>gv=gv", { desc = "Move up" })
+  vim.keymap.set("x", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move down" })
+  vim.keymap.set("x", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move up" })
 
   -- Diagnostics: ]d / [d เป็น default ของ Neovim 0.11 แล้ว
 
@@ -77,11 +118,11 @@ else
   vim.keymap.set("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
 
   -- n/N: ไปข้างหน้า/ถอยหลังเสมอ ไม่ว่าจะค้นด้วย / หรือ ? (LazyVim standard)
-  vim.keymap.set({ "n", "x", "o" }, "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next search result" })
-  vim.keymap.set({ "n", "x", "o" }, "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev search result" })
-
-  -- Clear search highlighting
-  vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear hlsearch" })
+  -- zv (เปิด fold) เฉพาะ normal: ใน operator-pending `cn` จะพิมพ์ "zv" ลงไฟล์
+  vim.keymap.set("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next search result" })
+  vim.keymap.set({ "x", "o" }, "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next search result" })
+  vim.keymap.set("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev search result" })
+  vim.keymap.set({ "x", "o" }, "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev search result" })
 
   -- โหลดไฟล์ใหม่เมื่อถูกแก้จากข้างนอก (Claude tab อื่น, git checkout) ตอนกลับมาที่ nvim — LazyVim checktime
   vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
@@ -111,6 +152,8 @@ else
 end
 
 -- ===== Common keymaps (both environments) =====
+
+vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear hlsearch" })
 
 -- Exit insert mode without reaching for Esc (home row friendly)
 vim.keymap.set("i", "jk", "<Esc>", { desc = "Exit insert mode" })
