@@ -1,67 +1,53 @@
 {
-  // ================================================================
-  // VS Code Settings - Synced with Neovim Config
-  // ================================================================
-  // วิธีใช้: copy settings เหล่านี้ไป user settings.json ของแต่ละเครื่อง
-  //   Cmd+Shift+P → "Preferences: Open User Settings (JSON)"
-  //
-  // หรือ symlink:
-  //   ln -sf ~/path-to-repo/vscode-settings-recommended.json \
-  //          ~/Library/Application\ Support/Code/User/settings.json
-  // ================================================================
+  // Recommended VS Code settings for this config.
+  // Merge into your user settings: Cmd/Ctrl+Shift+P → "Preferences: Open User Settings (JSON)"
 
-  // === VS Code Neovim Extension ===
-  "vscode-neovim.neovimClean": false,
-  "vscode-neovim.neovimInitVimPaths.darwin": "$HOME/.config/nvim/init.lua",
-  "vscode-neovim.neovimInitVimPaths.linux": "$HOME/.config/nvim/init.lua",
+  // === VS Code Neovim ===
+  // jk leaves insert mode (insert mode is handled by VS Code, not Neovim)
   "vscode-neovim.compositeKeys": {
     "jk": {
       "command": "vscode-neovim.escape"
     }
   },
 
-  // Critical: fix key dispatch for vim keybindings
+  // Fixes key dispatch for Vim keybindings
   "keyboard.dispatch": "keyCode",
 
-  // Run neovim extension in a dedicated process (reduces input lag)
+  // Run the extension in its own process (reduces input lag)
   "extensions.experimental.affinity": {
     "asvetliakov.vscode-neovim": 1
   },
 
-  // === Editor: Match Neovim options.lua ===
+  // === Editor: match options.lua ===
 
-  // relativenumber ON — จำเป็นสำหรับ count motions (5j, 8k, d3j)
+  // relativenumber: count motions (5j, 8k, d3j)
   "editor.lineNumbers": "relative",
 
-  // scrolloff = 8 — เห็นบริบทรอบ cursor เสมอ
+  // scrolloff = 8: keep context around the cursor
   "editor.cursorSurroundingLines": 8,
 
-  // Solid cursor — ชัดเจน ไม่กระพริบรบกวน
-  "editor.cursorBlinking": "solid",
-
-  // ปิด smooth animation — Vim ต้อง instant response
-  "editor.cursorSmoothCaretAnimation": "off",
-  "editor.smoothScrolling": false,
-
-  // Disable auto-save — ใช้ <C-s> แทน (LazyVim standard)
-  "files.autoSave": "off",
-
-  // === Editor: Optimize for Vim Workflow ===
-
-  // ปิด minimap — ไม่จำเป็นเมื่อมี flash + search
-  "editor.minimap.enabled": false,
-
-  // ปิด breadcrumbs — ลด visual noise
-  "breadcrumbs.enabled": false,
-
-  // Word wrap off — ตรงกับ Neovim wrap = false
+  // wrap = false
   "editor.wordWrap": "off",
 
-  // Tab = 2 spaces — ตรงกับ Neovim tabstop/shiftwidth
+  // tabstop / shiftwidth = 2, expandtab
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
 
-  // === Zen Mode (เรียกด้วย <leader>uz) ===
+  // === Editor: Vim-friendly ===
+
+  // Solid cursor, no animation: Vim motions feel instant
+  "editor.cursorBlinking": "solid",
+  "editor.cursorSmoothCaretAnimation": "off",
+  "editor.smoothScrolling": false,
+
+  // Less visual noise: navigate with flash and search instead
+  "editor.minimap.enabled": false,
+  "breadcrumbs.enabled": false,
+
+  // Save explicitly with Cmd/Ctrl+S
+  "files.autoSave": "off",
+
+  // === Zen mode (<leader>uz) ===
   "zenMode.hideLineNumbers": false,
   "zenMode.centerLayout": true,
   "zenMode.fullScreen": false

@@ -3,7 +3,6 @@
 
 # Neovim
 lazy-lock.json
-plugin/
 .nvimlog
 nvim.log
 
@@ -12,9 +11,3 @@ CLAUDE.md
 .claude/
 .kiro/
 .vscode/
-
-# Personal notes
-cli.md
-
-# Vim motion practice (personal)
-practice/
