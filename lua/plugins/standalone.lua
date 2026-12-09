@@ -291,7 +291,8 @@ return {
       })
 
       -- eslint: attach เฉพาะ project ที่มี eslint config, ใช้ eslint ใน node_modules ของ project
-      vim.lsp.enable({ "vtsls", "eslint", "gopls", "lua_ls" })
+      -- jsonls: <leader>cf จัด JSON/JSONC (tsconfig.json) ได้ใน project ที่ไม่มี prettier (conform fallback ไป LSP)
+      vim.lsp.enable({ "vtsls", "eslint", "gopls", "lua_ls", "jsonls" })
     end,
   },
 
@@ -358,7 +359,7 @@ return {
     "mason-org/mason-lspconfig.nvim",
     config = function()
       require("mason-lspconfig").setup({
-        ensure_installed = { "vtsls", "eslint", "gopls", "lua_ls" },
+        ensure_installed = { "vtsls", "eslint", "gopls", "lua_ls", "jsonls" },
         -- enable เองใน nvim-lspconfig ด้านบน (กัน server อื่นที่ Mason ติดตั้งไว้ เช่น ts_ls attach ซ้อนกับ vtsls)
         automatic_enable = false,
       })
