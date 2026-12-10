@@ -470,9 +470,10 @@ return {
       -- ไม่ต้อง setup(): default move.set_jumps = true อยู่แล้ว
       local moves = {
         goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
-        goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },
+        -- ไม่มี ]C/[C: native 0.13 ใช้กระโดดระหว่าง multicursor
+        goto_next_end = { ["]F"] = "@function.outer", ["]A"] = "@parameter.inner" },
         goto_previous_start = { ["[f"] = "@function.outer", ["[c"] = "@class.outer", ["[a"] = "@parameter.inner" },
-        goto_previous_end = { ["[F"] = "@function.outer", ["[C"] = "@class.outer", ["[A"] = "@parameter.inner" },
+        goto_previous_end = { ["[F"] = "@function.outer", ["[A"] = "@parameter.inner" },
       }
       local function attach(buf)
         local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
@@ -481,7 +482,7 @@ return {
           for key, query in pairs(keymaps) do
             vim.keymap.set({ "n", "x", "o" }, key, function()
               -- diff mode: ]c/[c คือ next/prev change แบบ native
-              if vim.wo.diff and key:find("[cC]") then return vim.cmd("normal! " .. key) end
+              if vim.wo.diff and key:find("c") then return vim.cmd("normal! " .. key) end
               require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
             end, { buf = buf, silent = true, desc = method:gsub("_", " ") .. " " .. query })
           end

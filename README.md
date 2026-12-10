@@ -63,7 +63,7 @@ Prettier formats on save only in projects with a Prettier config (`.prettierrc*`
 
 ## Keys
 
-Native Vim keys work as usual, except `s` `S` (Flash), `H` `L` (previous / next buffer), `n` `N` (always search forward / backward), `gs` (surround), `gr` (references), `]` / `[` with `a` `A` `f` `C` (Treesitter argument, function and class motions in code files) and `jk` in insert mode (Escape).
+Native Vim keys work as usual, except `s` `S` (Flash), `H` `L` (previous / next buffer), `n` `N` (always search forward / backward), `gs` (surround), `gr` (references), `]` / `[` with `a` `A` `f` (Treesitter argument and function motions in code files) and `jk` in insert mode (Escape).
 
 `<leader>` is `<Space>`. Leader keys follow LazyVim, except `<leader>fg` (live grep) and `<leader>fF` / `<leader>sG` (include gitignored files). In the terminal, press `<Space>` and which-key lists every key. In VS Code the same keys run VS Code commands, defined in [`lua/config/keymaps.lua`](lua/config/keymaps.lua).
 
