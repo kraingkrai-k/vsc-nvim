@@ -93,12 +93,6 @@ else
   vim.keymap.set("n", "<leader>-", split("s"), { desc = "Split horizontal" })
   vim.keymap.set("n", "<leader>wd", "<C-w>c", { desc = "Delete window" }) -- c: ไม่ปิด nvim ถ้าเป็น window สุดท้าย
 
-  -- Window navigation
-  vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Go to left window" })
-  vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Go to right window" })
-  vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Go to lower window" })
-  vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Go to upper window" })
-
   -- Better up/down (LazyVim standard)
   vim.keymap.set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
   vim.keymap.set({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
